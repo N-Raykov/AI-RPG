@@ -1,0 +1,84 @@
+1. Core World & State Manager
+	Responsibilities:
+
+		-Track the world state: Cities, NPCs, quests, events, player actions, relationships, and environment changes.
+		-Persist data: Maintain a history log to recall major events and their cascading effects.
+		-Facilitate queries: Let the narrative and dialogue systems query the state to generate contextually appropriate outputs.
+
+	Technologies & Approaches:
+
+		Database Choices:
+			-Relational Databases (SQLite/PostgreSQL): Good for structured data like NPC attributes, city details, and quest status.
+			-Graph Databases (Neo4j): Good for modeling relationships (e.g., friendships, enmities, influence networks).
+
+		Event Sourcing/Log System:
+			-Record every outcome from a player interaction as an “event” to allow the narrative engine to reconstruct state.
+			-Uses a log file or magic to integrate with the database.
+
+	Programming Languages:
+
+		-Python: Ideal for backend state management and easy integration with AI/ML libraries.
+		-C#: For when I'm plugging it into unity.
+
+2. Dynamic Story & Quest Generator
+	Responsibilities:
+
+		-Generate main story arcs and side quests: Based on the evolving world state and player actions.
+		-Ensure consistency: Use the event log and world manager to maintain narrative continuity.
+		-Adapt and branch: Adjust the main storyline if key events occur (e.g., an NPC dies, a city falls).
+
+
+	Technologies & Approaches:
+
+		-Language Models (LLMs): Use via the OpenAI API to generate quests and narrative text.
+		-Chaining & Memory Libraries; LangChain: Helps orchestrate multiple LLM calls, manage conversational state, and chain outputs together.
+		-Memory System; Vector Stores (Pinecone, FAISS): Store and retrieve similar past events or NPC interactions.
+
+3. NPC Dialogue & Interaction Engine
+	Responsibilities:
+
+		-Realistic NPC Interactions: Allow NPCs to have natural, context-aware conversations with the player.
+		-Dynamic behavior: Let NPCs’ personalities, and relationships change over time.
+		-Context retention: Use previous interactions and world events to inform current dialogue.
+
+	Technologies & Approaches:
+
+		Conversational AI Models:
+			-GPT-based models fine-tuned (or prompted) for dialogue to simulate NPC personalities.
+	
+		Dialogue Management:
+			-Stateful Conversation Memory: Keep a record of previous dialogue interactions to provide context for future conversations.
+			-Custom Prompting: Include details from the world manager (e.g., “last time you met, the NPC was upset because…”) in each prompt.
+
+		Programming Integration:
+			-Python: For managing AI calls and storing conversation histories.
+			-C#: For integrating these dialogues directly into Unity.
+
+4. Integration & Communication Layer
+	Responsibilities:
+
+		-Interface between modules: Ensure smooth communication among the world manager, narrative engine, and NPC dialogue system.
+		-API & Backend Services: Create endpoints that Unity can query.
+		-Real-Time Updates: Reflect player actions immediately in the world state and narrative choices.
+
+	Technologies & Approaches:
+
+		Backend Frameworks:
+			-FastAPI or Flask (Python): Quickly develop APIs for the game’s backend.
+
+	Message Passing/Event Systems:
+        	-Using event-driven architectures (RabbitMQ, ZeroMQ) for decoupled, communication between modules.
+	
+	Game Engine Integration:
+        	-Unity interface that communicates with the backend via HTTP/WebSockets.
+
+5. Design Patterns & Additional Ideas
+	Event Sourcing & Logging:
+
+		-Pattern: Every player action or significant world event is logged. This ensures the narrative engine can “look back” to inform future story generation.
+		-Benefits: Easier debugging, consistent world state, and better narrative continuity.
+
+	Quest Consistency:
+		-Narrative Consistency Manager: Optionally create a subsystem that reviews generated quests or dialogue for consistency and coherence.
+		-Rule-based Filtering: Combine AI generation with rule-based checks (using engines like Drools or custom Python logic) to ensure that outcomes align with the game’s internal logic.
+
